@@ -9,33 +9,26 @@
             background: #000;
             color: #ff0000;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: 'Courier New', monospace;
             text-align: center;
             overflow: hidden;
             touch-action: none;
-            user-select: none;
         }
-        h1 { font-size: 2rem; text-shadow: 0 0 20px red; }
-        .glitch { animation: shake 0.1s infinite; }
-        @keyframes shake {
-            0% { transform: translate(1px, 1px); }
-            50% { transform: translate(-2px, -1px); }
-            100% { transform: translate(1px, 1px); }
-        }
-        #warning-box { border: 2px solid #500; padding: 20px; background: rgba(30, 0, 0, 0.9); }
+        h1 { font-size: 2rem; text-shadow: 0 0 20px red; animation: shake 0.1s infinite; }
+        @keyframes shake { 0% { transform: translate(1px, 1px); } 50% { transform: translate(-2px, -1px); } 100% { transform: translate(1px, 1px); } }
+        #box { border: 2px solid #500; padding: 25px; background: rgba(30, 0, 0, 0.9); z-index: 9999; }
     </style>
 </head>
-<body onclick="aksiyon()">
+<body onclick="setup()">
 
-    <div id="warning-box">
-        <h1 class="glitch">FATAL ERROR: 0x0000666</h1>
-        <p>SİSTEM DOSYALARINA ERİŞİLDİ...</p>
-        <p>VERİLERİNİZ KALICI OLARAK SİLİNİYOR.</p>
+    <div id="box">
+        <h1>FATAL ERROR: 0x0000666</h1>
+        <p>SİSTEM DOSYALARI SİLİNİYOR...</p>
+        <p>ÇIKIŞ ENGELLENDİ!</p>
     </div>
 
     <audio id="scaryAudio" loop>
@@ -43,49 +36,51 @@
     </audio>
 
     <script>
-        let cikisDenemesi = 0;
-        const limit = 70; // 70 Kere uyarı çıkacak
+        let cikisSayaci = 0;
+        const limit = 70;
         const ses = document.getElementById('scaryAudio');
-        let aktif = false;
+        let basladi = false;
 
-        // 70 KERELİK UYARI DÖNGÜSÜ (Geri tuşuna basınca tetiklenir)
-        window.history.pushState(null, null, window.location.href);
+        // TUZAK: Geri tuşuna basıldığında sayfa geçmişine sürekli "sahte" sayfalar ekler
+        // Böylece kurban 70 kere geri bassa bile hep bu sayfada kalır
+        function lockHistory() {
+            window.history.pushState(null, null, window.location.href);
+        }
+
         window.onpopstate = function() {
-            cikisDenemesi++;
-            
-            if (cikisDenemesi < limit) {
-                alert("⚠️ ERİŞİM ENGELLENDİ!\nSistem kilitliyken çıkış yapılamaz.\n\nKalan Onay: " + (limit - cikisDenemesi));
-                window.history.pushState(null, null, window.location.href);
+            cikisSayaci++;
+            if (cikisSayaci < limit) {
+                alert("⚠️ HATA: Sistem kilitli! \n\nKalan Onay: " + (limit - cikisSayaci));
+                lockHistory();
             } else {
-                alert("Sadece bir şakaydı, sakin ol! :)");
+                alert("Şaka bitti, kurtuldun!");
                 window.onbeforeunload = null;
-                document.body.innerHTML = "<h1 style='color:green'>SİSTEM GERİ YÜKLENDİ ✅</h1>";
+                document.body.innerHTML = "<h1 style='color:green'>SİSTEM ONARILDI ✅</h1>";
                 ses.pause();
                 if (document.exitFullscreen) document.exitFullscreen();
             }
         };
 
-        // SAYFAYI KAPATMAYA ÇALIŞINCA (X veya Yenile)
-        window.onbeforeunload = function() {
-            return "Cihazınız geri dönülemez şekilde hasar görebilir!";
-        };
-
-        function aksiyon() {
-            if (!aktif) {
-                // TAM EKRAN MODU
-                let elem = document.documentElement;
-                if (elem.requestFullscreen) elem.requestFullscreen();
-                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+        function setup() {
+            if (!basladi) {
+                // TAM EKRAN: Alt düğmeleri gizlemeye çalışır (bazı telefonlarda kaydırınca çıkar ama kurbanı şaşırtır)
+                let doc = document.documentElement;
+                if (doc.requestFullscreen) doc.requestFullscreen();
+                else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
                 
-                // SESİ BAŞLAT
                 ses.volume = 1.0;
                 ses.play();
-                aktif = true;
+                basladi = true;
+                lockHistory();
             }
-            
-            // Gizli Tıklama Efekti (Telefon titrer)
-            if (navigator.vibrate) navigator.vibrate(200);
         }
+
+        // Kapatmaya çalışırsa (X veya browser düğmesi) son uyarı
+        window.onbeforeunload = function() { return "VERİLERİNİZ SİLİNİYOR!"; };
+        
+        // İlk yüklemede geçmişi kilitlemeye başla
+        lockHistory();
     </script>
 </body>
 </html>
+
