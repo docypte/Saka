@@ -5,82 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SİSTEM HATASI!</title>
     <style>
-        body {
-            background: #000;
-            color: #ff0000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: 'Courier New', monospace;
-            text-align: center;
-            overflow: hidden;
-            touch-action: none;
-        }
+        body { background: #000; color: #f00; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Courier New', monospace; overflow: hidden; touch-action: none; }
         h1 { font-size: 2rem; text-shadow: 0 0 20px red; animation: shake 0.1s infinite; }
         @keyframes shake { 0% { transform: translate(1px, 1px); } 50% { transform: translate(-2px, -1px); } 100% { transform: translate(1px, 1px); } }
-        #box { border: 2px solid #500; padding: 25px; background: rgba(30, 0, 0, 0.9); z-index: 9999; }
     </style>
 </head>
-<body onclick="setup()">
-
+<body onclick="startPrank()">
     <div id="box">
-        <h1>FATAL ERROR: 0x0000666</h1>
-        <p>SİSTEM DOSYALARI SİLİNİYOR...</p>
-        <p>ÇIKIŞ ENGELLENDİ!</p>
+        <h1>⚠️ FATAL ERROR ⚠️</h1>
+        <p>ERİŞİM ENGELLENDİ!</p>
     </div>
 
-    <audio id="scaryAudio" loop>
-        <source src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptoken=649257" type="audio/mpeg">
-    </audio>
+    <audio id="scaryAudio" loop><source src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptoken=649257" type="audio/mpeg"></audio>
 
     <script>
-        let cikisSayaci = 0;
+        let counter = 0;
         const limit = 70;
-        const ses = document.getElementById('scaryAudio');
-        let basladi = false;
+        let active = false;
 
-        // TUZAK: Geri tuşuna basıldığında sayfa geçmişine sürekli "sahte" sayfalar ekler
-        // Böylece kurban 70 kere geri bassa bile hep bu sayfada kalır
-        function lockHistory() {
+        function lock() {
             window.history.pushState(null, null, window.location.href);
         }
 
         window.onpopstate = function() {
-            cikisSayaci++;
-            if (cikisSayaci < limit) {
-                alert("⚠️ HATA: Sistem kilitli! \n\nKalan Onay: " + (limit - cikisSayaci));
-                lockHistory();
-            } else {
-                alert("Şaka bitti, kurtuldun!");
-                window.onbeforeunload = null;
-                document.body.innerHTML = "<h1 style='color:green'>SİSTEM ONARILDI ✅</h1>";
-                ses.pause();
-                if (document.exitFullscreen) document.exitFullscreen();
-            }
+            counter++;
+            // Tek tık yerine 3 seri uyarı: Kurbanın alt düğmelere basmasını zorlaştırır
+            alert("⚠️ HATA: Sistem kilitli! (Kalan: " + (limit - counter) + ")");
+            alert("⚠️ ÇIKIŞ ENGELLENDİ!"); 
+            alert("⚠️ DOSYALAR ŞİFRELENİYOR!");
+            lock();
         };
 
-        function setup() {
-            if (!basladi) {
-                // TAM EKRAN: Alt düğmeleri gizlemeye çalışır (bazı telefonlarda kaydırınca çıkar ama kurbanı şaşırtır)
+        function startPrank() {
+            if (!active) {
                 let doc = document.documentElement;
                 if (doc.requestFullscreen) doc.requestFullscreen();
-                else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+                document.getElementById('scaryAudio').play();
+                active = true;
                 
-                ses.volume = 1.0;
-                ses.play();
-                basladi = true;
-                lockHistory();
+                // Sürekli Titreşim (Kurbanın paniklemesi için)
+                setInterval(() => { if (navigator.vibrate) navigator.vibrate([100, 50, 100]); }, 500);
             }
         }
 
-        // Kapatmaya çalışırsa (X veya browser düğmesi) son uyarı
-        window.onbeforeunload = function() { return "VERİLERİNİZ SİLİNİYOR!"; };
-        
-        // İlk yüklemede geçmişi kilitlemeye başla
-        lockHistory();
+        window.onbeforeunload = function() { return "Kritik hata!"; };
+        lock();
     </script>
 </body>
 </html>
 
+        
+        
