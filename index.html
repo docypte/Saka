@@ -2,10 +2,11 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SİSTEM HATASI!</title>
     <style>
         body {
-            background: radial-gradient(circle, #200 0%, #000 100%);
+            background: #000;
             color: #ff0000;
             display: flex;
             flex-direction: column;
@@ -13,54 +14,77 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            overflow: hidden;
             font-family: 'Courier New', Courier, monospace;
-            cursor: crosshair;
+            text-align: center;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
         }
-        h1 { font-size: 4rem; text-decoration: blink; text-shadow: 0 0 20px red; }
-        #status { font-size: 1.2rem; margin-top: 20px; color: #aaa; }
+        h1 { font-size: 2rem; text-shadow: 0 0 20px red; }
+        .glitch { animation: shake 0.1s infinite; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            50% { transform: translate(-2px, -1px); }
+            100% { transform: translate(1px, 1px); }
+        }
+        #warning-box { border: 2px solid #500; padding: 20px; background: rgba(30, 0, 0, 0.9); }
     </style>
 </head>
-<body onclick="baslat()">
+<body onclick="aksiyon()">
 
-    <h1>SİSTEM KRİTİK!</h1>
-    <p>TÜM VERİLERİNİZ SİLİNİYOR...</p>
-    <div id="status">Durdurmak için ekrana tıklayın...</div>
+    <div id="warning-box">
+        <h1 class="glitch">FATAL ERROR: 0x0000666</h1>
+        <p>SİSTEM DOSYALARINA ERİŞİLDİ...</p>
+        <p>VERİLERİNİZ KALICI OLARAK SİLİNİYOR.</p>
+    </div>
 
     <audio id="scaryAudio" loop>
-        <source src="https://orangefreesounds.com/wp-content/uploads/2014/10/Scary-whispers.mp3" type="audio/mpeg">
+        <source src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptoken=649257" type="audio/mpeg">
     </audio>
 
     <script>
-        let tiklamaSayisi = 0;
         let cikisDenemesi = 0;
+        const limit = 70; // 70 Kere uyarı çıkacak
         const ses = document.getElementById('scaryAudio');
+        let aktif = false;
 
-        // Sayfadan çıkmaya çalıştığında (X veya Yenile) tetiklenir
-        window.onbeforeunload = function() {
+        // 70 KERELİK UYARI DÖNGÜSÜ (Geri tuşuna basınca tetiklenir)
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function() {
             cikisDenemesi++;
-            if (cikisDenemesi < 8) {
-                return "HATA: Dosyalar siliniyor! Çıkmak için " + (8 - cikisDenemesi) + " kez daha dene!";
+            
+            if (cikisDenemesi < limit) {
+                alert("⚠️ ERİŞİM ENGELLENDİ!\nSistem kilitliyken çıkış yapılamaz.\n\nKalan Onay: " + (limit - cikisDenemesi));
+                window.history.pushState(null, null, window.location.href);
+            } else {
+                alert("Sadece bir şakaydı, sakin ol! :)");
+                window.onbeforeunload = null;
+                document.body.innerHTML = "<h1 style='color:green'>SİSTEM GERİ YÜKLENDİ ✅</h1>";
+                ses.pause();
+                if (document.exitFullscreen) document.exitFullscreen();
             }
         };
 
-        function baslat() {
-            // Müziği başlat
-            if (ses.paused) {
+        // SAYFAYI KAPATMAYA ÇALIŞINCA (X veya Yenile)
+        window.onbeforeunload = function() {
+            return "Cihazınız geri dönülemez şekilde hasar görebilir!";
+        };
+
+        function aksiyon() {
+            if (!aktif) {
+                // TAM EKRAN MODU
+                let elem = document.documentElement;
+                if (elem.requestFullscreen) elem.requestFullscreen();
+                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                
+                // SESİ BAŞLAT
                 ses.volume = 1.0;
                 ses.play();
+                aktif = true;
             }
-
-            tiklamaSayisi++;
-            document.getElementById('status').innerText = "Tıklama Sayısı: " + tiklamaSayisi + " / 15";
-
-            if (tiklamaSayisi >= 15) {
-                ses.pause();
-                alert("Sistem Onarıldı. Sadece şakaydı!");
-                // Çıkış engelini kaldır
-                window.onbeforeunload = null;
-                document.body.innerHTML = "<h1 style='color:green'>GÜVENDESİNİZ.</h1>";
-            }
+            
+            // Gizli Tıklama Efekti (Telefon titrer)
+            if (navigator.vibrate) navigator.vibrate(200);
         }
     </script>
 </body>
